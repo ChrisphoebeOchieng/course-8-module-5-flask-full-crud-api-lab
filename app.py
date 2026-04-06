@@ -17,38 +17,59 @@ events = [
     Event(2, "Python Workshop")
 ]
 
-# TODO: Task 1 - Define the Problem
-# Create a new event from JSON input
+# POST - Create a new event
 @app.route("/events", methods=["POST"])
 def create_event():
-    # TODO: Task 2 - Design and Develop the Code
+    data = request.get_json()
 
-    # TODO: Task 3 - Implement the Loop and Process Each Element
+    # Validate input
+    if not data or "title" not in data:
+        return jsonify({"error": "Title is required"}), 400
 
-    # TODO: Task 4 - Return and Handle Results
-    pass
+    # Create new event
+    new_id = len(events) + 1
+    new_event = Event(new_id, data["title"])
 
-# TODO: Task 1 - Define the Problem
-# Update the title of an existing event
+    events.append(new_event)
+
+    return jsonify(new_event.to_dict()), 201
+
+
+# PATCH - Update event title
 @app.route("/events/<int:event_id>", methods=["PATCH"])
 def update_event(event_id):
-    # TODO: Task 2 - Design and Develop the Code
+    data = request.get_json()
 
-    # TODO: Task 3 - Implement the Loop and Process Each Element
+    # Validate input
+    if not data or "title" not in data:
+        return jsonify({"error": "Title is required"}), 400
 
-    # TODO: Task 4 - Return and Handle Results
-    pass
+    # Find and update event
+    for event in events:
+        if event.id == event_id:
+            event.title = data["title"]
+            return jsonify(event.to_dict()), 200
 
-# TODO: Task 1 - Define the Problem
-# Remove an event from the list
+    return jsonify({"error": "Event not found"}), 404
+
+
+# DELETE - Remove event
 @app.route("/events/<int:event_id>", methods=["DELETE"])
 def delete_event(event_id):
-    # TODO: Task 2 - Design and Develop the Code
 
-    # TODO: Task 3 - Implement the Loop and Process Each Element
+    for event in events:
+        if event.id == event_id:
+            events.remove(event)
+            return jsonify({"message": "Event deleted"}), 200
 
-    # TODO: Task 4 - Return and Handle Results
-    pass
+    return jsonify({"error": "Event not found"}), 404
+
+
+# (IMPORTANT for tests) GET all events
+@app.route("/events", methods=["GET"])
+def get_events():
+    return jsonify([event.to_dict() for event in events]), 200
+
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=5001)
